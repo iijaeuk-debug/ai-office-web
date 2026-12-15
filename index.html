@@ -54,6 +54,7 @@
             <div class="pill-group" id="directive-target-group">
               <button type="button" class="pill active" data-target="agent-room">메타 뮤즈</button>
               <button type="button" class="pill" data-target="pickle">피클 AI</button>
+              <button type="button" class="pill" data-target="gemini">제미나이</button>
             </div>
           </div>
           <form id="directive-form" class="directive-form">
@@ -94,11 +95,14 @@
             <div class="mode-toggle" role="group" aria-label="질문 방식">
               <button id="mode-single" type="button" class="mode-btn active">💬 1회 질문</button>
               <button id="mode-meeting" type="button" class="mode-btn">🤝 자동 회의</button>
+              <button id="gemini-toggle" type="button" class="mode-btn hidden" aria-pressed="false">✨ + 제미나이</button>
             </div>
             <div id="turn-pills" class="turn-pills hidden">
+              <button type="button" class="pill" data-turns="3">3턴</button>
               <button type="button" class="pill active" data-turns="4">4턴</button>
               <button type="button" class="pill" data-turns="6">6턴</button>
               <button type="button" class="pill" data-turns="8">8턴</button>
+              <button type="button" class="pill" data-turns="9">9턴</button>
             </div>
           </div>
           <div id="composer-guide" class="composer-guide">

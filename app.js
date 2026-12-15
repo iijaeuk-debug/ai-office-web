@@ -2,6 +2,7 @@
   const SESSION_KEY = "ai_office_session";
   const MODE_KEY = "ai_office_room_mode";
   const TURNS_KEY = "ai_office_meeting_turns";
+  const GEMINI_KEY = "ai_office_include_gemini";
   const HIDDEN_IDS_KEY = "ai_office_hidden_ids";
 
   const cfg = window.AI_OFFICE_CONFIG || {};
@@ -10,8 +11,9 @@
 
   let directiveTarget = "agent-room";
   let roomMode = sessionStorage.getItem(MODE_KEY) === "meeting" ? "meeting" : "single";
+  let includeGemini = sessionStorage.getItem(GEMINI_KEY) === "true";
   let meetingTurns = Number(sessionStorage.getItem(TURNS_KEY) || "4");
-  if (![4, 6, 8].includes(meetingTurns)) meetingTurns = 4;
+  if (![3, 4, 6, 8, 9].includes(meetingTurns)) meetingTurns = 4;
 
   let hiddenIds = new Set(JSON.parse(sessionStorage.getItem(HIDDEN_IDS_KEY) || "[]"));
   let latestFeedItems = [];
@@ -170,7 +172,12 @@
     for (const it of directiveItems) {
       const card = document.createElement("div");
       card.className = "directive-card";
-      const who = it.source === "pickle" ? "피클 AI" : "메타 뮤즈";
+      const who =
+        it.source === "pickle"
+          ? "피클 AI"
+          : it.source === "gemini"
+            ? "제미나이"
+            : "메타 뮤즈";
       card.innerHTML = `
         <div class="directive-card-head">
           <span>${who}</span>
@@ -260,7 +267,12 @@
       const turnBadge = isMeeting ? `회의 ${it.turn_index}/${it.max_turns}` : "";
 
       if (isMeeting && Number(it.turn_index) >= 2) {
-        const targetLabel = it.source === "pickle" ? "피클 AI에게 전달 중" : "메타 뮤즈에게 전달 중";
+        const targetLabel =
+          it.source === "pickle"
+            ? "피클 AI에게 전달 중"
+            : it.source === "gemini"
+              ? "제미나이에게 전달 중"
+              : "메타 뮤즈에게 전달 중";
         const badgeRow = document.createElement("div");
         badgeRow.className = "relay-badge-row";
         const badge = document.createElement("span");
@@ -286,12 +298,20 @@
       }
 
       if (it.status === "done" && it.reply) {
-        const isPickle = it.source === "pickle";
+        const role =
+          it.source === "pickle"
+            ? "pickle"
+            : it.source === "gemini"
+              ? "gemini"
+              : "muse";
+        const name =
+          role === "pickle" ? "피클 AI" : role === "gemini" ? "제미나이" : "메타 뮤즈";
+        const avatar = role === "pickle" ? "피" : role === "gemini" ? "제" : "뮤";
         feedEl.appendChild(
           createBubbleRow({
-            role: isPickle ? "pickle" : "muse",
-            name: isPickle ? "피클 AI" : "메타 뮤즈",
-            avatar: isPickle ? "피" : "뮤",
+            role,
+            name,
+            avatar,
             text: it.reply,
             badge: turnBadge,
             time: formatTime(it.replied_at),
@@ -317,6 +337,9 @@
     const isMeeting = roomMode === "meeting";
     $("mode-single").classList.toggle("active", !isMeeting);
     $("mode-meeting").classList.toggle("active", isMeeting);
+    $("gemini-toggle").classList.toggle("hidden", !isMeeting);
+    $("gemini-toggle").classList.toggle("active", includeGemini);
+    $("gemini-toggle").setAttribute("aria-pressed", String(includeGemini));
     $("turn-pills").classList.toggle("hidden", !isMeeting);
 
     document.querySelectorAll("#turn-pills .pill").forEach((btn) => {
@@ -324,7 +347,8 @@
     });
 
     if (isMeeting) {
-      $("composer-guide").textContent = `자동 회의 ${meetingTurns}턴 · 뮤즈↔피클이 번갈아 ${meetingTurns}턴 논의합니다.`;
+      const flow = includeGemini ? "뮤즈→제미나이→피클" : "뮤즈↔피클";
+      $("composer-guide").textContent = `자동 회의 ${meetingTurns}턴 · ${flow} 순서로 ${meetingTurns}턴 논의합니다.`;
       $("room-input").placeholder = `자동 회의(${meetingTurns}턴) 주제를 입력하세요...`;
     } else {
       $("composer-guide").textContent = "1회 질문 모드 · 에이전트 채팅방에 한 번 물어봅니다.";
@@ -381,6 +405,16 @@
     syncComposerUI();
   });
 
+  $("gemini-toggle").addEventListener("click", () => {
+    includeGemini = !includeGemini;
+    if (includeGemini && ![3, 6, 9].includes(meetingTurns)) {
+      meetingTurns = 6;
+      sessionStorage.setItem(TURNS_KEY, String(meetingTurns));
+    }
+    sessionStorage.setItem(GEMINI_KEY, String(includeGemini));
+    syncComposerUI();
+  });
+
   document.querySelectorAll("#turn-pills .pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       meetingTurns = Number(btn.dataset.turns);
@@ -397,7 +431,12 @@
     const turns = roomMode === "meeting" ? meetingTurns : 1;
     await apiFetch("/api/muse-chat/send", {
       method: "POST",
-      body: JSON.stringify({ message: msg, source: "agent-room", meeting_turns: turns }),
+      body: JSON.stringify({
+        message: msg,
+        source: "agent-room",
+        meeting_turns: turns,
+        include_gemini: roomMode === "meeting" ? includeGemini : false,
+      }),
     });
     input.value = "";
     await pollFeed();

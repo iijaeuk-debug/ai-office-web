@@ -404,6 +404,11 @@ body {
   color: var(--pickle-accent);
 }
 
+.avatar-gemini {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
 .avatar-muse {
   background: var(--muse-bubble);
   color: var(--muse-accent);
@@ -462,6 +467,12 @@ body {
 .bubble-pickle {
   background: var(--pickle-bubble);
   color: #064e3b;
+  border-top-left-radius: 4px;
+}
+
+.bubble-gemini {
+  background: #eef2ff;
+  color: #1e1b4b;
   border-top-left-radius: 4px;
 }
 
