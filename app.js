@@ -11,9 +11,10 @@
 
   let directiveTarget = "agent-room";
   let roomMode = sessionStorage.getItem(MODE_KEY) === "meeting" ? "meeting" : "single";
-  let includeGemini = sessionStorage.getItem(GEMINI_KEY) === "true";
-  let meetingTurns = Number(sessionStorage.getItem(TURNS_KEY) || "4");
-  if (![3, 4, 6, 8, 9, 12].includes(meetingTurns)) meetingTurns = 4;
+  const savedGemini = sessionStorage.getItem(GEMINI_KEY);
+  let includeGemini = savedGemini === null ? true : savedGemini === "true";
+  let meetingTurns = Number(sessionStorage.getItem(TURNS_KEY) || "6");
+  if (![3, 6, 9, 12].includes(meetingTurns)) meetingTurns = 6;
 
   let hiddenIds = new Set(JSON.parse(sessionStorage.getItem(HIDDEN_IDS_KEY) || "[]"));
   let latestFeedItems = [];
