@@ -1,10 +1,10 @@
 (function () {
   const SESSION_KEY = "ai_office_session";
   const MODE_KEY = "ai_office_room_mode";
-  const TURNS_KEY = "ai_office_meeting_turns";
+  const TURNS_KEY = "ai_office_meeting_turns_v2";
   const GEMINI_KEY = "ai_office_include_gemini";
   const CLAUDE_KEY = "ai_office_include_claude";
-  const OPENAI_KEY = "ai_office_include_openai";
+  const OPENAI_KEY = "ai_office_include_openai_v2";
   const HIDDEN_IDS_KEY = "ai_office_hidden_ids";
 
   const cfg = window.AI_OFFICE_CONFIG || {};
