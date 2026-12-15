@@ -13,7 +13,7 @@
   let roomMode = sessionStorage.getItem(MODE_KEY) === "meeting" ? "meeting" : "single";
   let includeGemini = sessionStorage.getItem(GEMINI_KEY) === "true";
   let meetingTurns = Number(sessionStorage.getItem(TURNS_KEY) || "4");
-  if (![3, 4, 6, 8, 9].includes(meetingTurns)) meetingTurns = 4;
+  if (![3, 4, 6, 8, 9, 12].includes(meetingTurns)) meetingTurns = 4;
 
   let hiddenIds = new Set(JSON.parse(sessionStorage.getItem(HIDDEN_IDS_KEY) || "[]"));
   let latestFeedItems = [];
@@ -407,7 +407,7 @@
 
   $("gemini-toggle").addEventListener("click", () => {
     includeGemini = !includeGemini;
-    if (includeGemini && ![3, 6, 9].includes(meetingTurns)) {
+    if (includeGemini && ![3, 6, 9, 12].includes(meetingTurns)) {
       meetingTurns = 6;
       sessionStorage.setItem(TURNS_KEY, String(meetingTurns));
     }
