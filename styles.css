@@ -409,6 +409,11 @@ body {
   color: #3730a3;
 }
 
+.avatar-claude {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
 .avatar-muse {
   background: var(--muse-bubble);
   color: var(--muse-accent);
@@ -473,6 +478,12 @@ body {
 .bubble-gemini {
   background: #eef2ff;
   color: #1e1b4b;
+  border-top-left-radius: 4px;
+}
+
+.bubble-claude {
+  background: #fff7ed;
+  color: #431407;
   border-top-left-radius: 4px;
 }
 
