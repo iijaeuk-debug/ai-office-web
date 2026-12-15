@@ -17,9 +17,10 @@
   let includeGemini = savedGemini === null ? true : savedGemini === "true";
   const savedClaude = sessionStorage.getItem(CLAUDE_KEY);
   let includeClaude = savedClaude === null ? true : savedClaude === "true";
-  let includeOpenai = sessionStorage.getItem(OPENAI_KEY) === "true";
-  let meetingTurns = Number(sessionStorage.getItem(TURNS_KEY) || "8");
-  if (![4, 5, 8, 10, 12, 15].includes(meetingTurns)) meetingTurns = 8;
+  const savedOpenai = sessionStorage.getItem(OPENAI_KEY);
+  let includeOpenai = savedOpenai === null ? true : savedOpenai === "true";
+  let meetingTurns = Number(sessionStorage.getItem(TURNS_KEY) || "10");
+  if (![5, 10, 15].includes(meetingTurns)) meetingTurns = 10;
 
   let hiddenIds = new Set(JSON.parse(sessionStorage.getItem(HIDDEN_IDS_KEY) || "[]"));
   let latestFeedItems = [];
