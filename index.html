@@ -56,6 +56,7 @@
               <button type="button" class="pill" data-target="pickle">피클 AI</button>
               <button type="button" class="pill" data-target="gemini">제미나이</button>
               <button type="button" class="pill" data-target="claude">클로드</button>
+              <button type="button" class="pill" data-target="openai">아스트라</button>
             </div>
           </div>
           <form id="directive-form" class="directive-form">
@@ -98,11 +99,15 @@
               <button id="mode-meeting" type="button" class="mode-btn">🤝 자동 회의</button>
               <button id="gemini-toggle" type="button" class="mode-btn hidden active" aria-pressed="true">✨ + 제미나이</button>
               <button id="claude-toggle" type="button" class="mode-btn hidden active" aria-pressed="true">🧠 + 클로드</button>
+              <button id="openai-toggle" type="button" class="mode-btn hidden" aria-pressed="false">⚡ + 아스트라</button>
             </div>
             <div id="turn-pills" class="turn-pills hidden">
               <button type="button" class="pill" data-turns="4">4턴</button>
+              <button type="button" class="pill" data-turns="5">5턴</button>
               <button type="button" class="pill active" data-turns="8">8턴</button>
+              <button type="button" class="pill" data-turns="10">10턴</button>
               <button type="button" class="pill" data-turns="12">12턴</button>
+              <button type="button" class="pill" data-turns="15">15턴</button>
             </div>
           </div>
           <div id="composer-guide" class="composer-guide">

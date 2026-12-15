@@ -414,6 +414,11 @@ body {
   color: #9a3412;
 }
 
+.avatar-openai {
+  background: #d1fae5;
+  color: #065f46;
+}
+
 .avatar-muse {
   background: var(--muse-bubble);
   color: var(--muse-accent);
@@ -484,6 +489,12 @@ body {
 .bubble-claude {
   background: #fff7ed;
   color: #431407;
+  border-top-left-radius: 4px;
+}
+
+.bubble-openai {
+  background: #ecfdf5;
+  color: #064e3b;
   border-top-left-radius: 4px;
 }
 

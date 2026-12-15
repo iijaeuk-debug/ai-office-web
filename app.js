@@ -4,6 +4,7 @@
   const TURNS_KEY = "ai_office_meeting_turns";
   const GEMINI_KEY = "ai_office_include_gemini";
   const CLAUDE_KEY = "ai_office_include_claude";
+  const OPENAI_KEY = "ai_office_include_openai";
   const HIDDEN_IDS_KEY = "ai_office_hidden_ids";
 
   const cfg = window.AI_OFFICE_CONFIG || {};
@@ -16,8 +17,9 @@
   let includeGemini = savedGemini === null ? true : savedGemini === "true";
   const savedClaude = sessionStorage.getItem(CLAUDE_KEY);
   let includeClaude = savedClaude === null ? true : savedClaude === "true";
+  let includeOpenai = sessionStorage.getItem(OPENAI_KEY) === "true";
   let meetingTurns = Number(sessionStorage.getItem(TURNS_KEY) || "8");
-  if (![4, 8, 12].includes(meetingTurns)) meetingTurns = 8;
+  if (![4, 5, 8, 10, 12, 15].includes(meetingTurns)) meetingTurns = 8;
 
   let hiddenIds = new Set(JSON.parse(sessionStorage.getItem(HIDDEN_IDS_KEY) || "[]"));
   let latestFeedItems = [];
@@ -183,7 +185,9 @@
             ? "제미나이"
             : it.source === "claude"
               ? "클로드"
-              : "메타 뮤즈";
+              : it.source === "openai"
+                ? "아스트라"
+                : "메타 뮤즈";
       card.innerHTML = `
         <div class="directive-card-head">
           <span>${who}</span>
@@ -280,7 +284,9 @@
               ? "제미나이에게 전달 중"
               : it.source === "claude"
                 ? "클로드에게 전달 중"
-                : "메타 뮤즈에게 전달 중";
+                : it.source === "openai"
+                  ? "아스트라에게 전달 중"
+                  : "메타 뮤즈에게 전달 중";
         const badgeRow = document.createElement("div");
         badgeRow.className = "relay-badge-row";
         const badge = document.createElement("span");
@@ -313,7 +319,9 @@
               ? "gemini"
               : it.source === "claude"
                 ? "claude"
-                : "muse";
+                : it.source === "openai"
+                  ? "openai"
+                  : "muse";
         const name =
           role === "pickle"
             ? "피클 AI"
@@ -321,7 +329,9 @@
               ? "제미나이"
               : role === "claude"
                 ? "클로드"
-                : "메타 뮤즈";
+                : role === "openai"
+                  ? "아스트라"
+                  : "메타 뮤즈";
         const avatar =
           role === "pickle"
             ? "피"
@@ -329,7 +339,9 @@
               ? "제"
               : role === "claude"
                 ? "클"
-                : "뮤";
+                : role === "openai"
+                  ? "아"
+                  : "뮤";
         feedEl.appendChild(
           createBubbleRow({
             role,
@@ -366,6 +378,9 @@
     $("claude-toggle").classList.toggle("hidden", !isMeeting);
     $("claude-toggle").classList.toggle("active", includeClaude);
     $("claude-toggle").setAttribute("aria-pressed", String(includeClaude));
+    $("openai-toggle").classList.toggle("hidden", !isMeeting);
+    $("openai-toggle").classList.toggle("active", includeOpenai);
+    $("openai-toggle").setAttribute("aria-pressed", String(includeOpenai));
     $("turn-pills").classList.toggle("hidden", !isMeeting);
 
     document.querySelectorAll("#turn-pills .pill").forEach((btn) => {
@@ -376,6 +391,7 @@
       const names = ["뮤즈"];
       if (includeGemini) names.push("제미나이");
       if (includeClaude) names.push("클로드");
+      if (includeOpenai) names.push("아스트라");
       names.push("피클");
       $("composer-guide").textContent = `자동 회의 ${meetingTurns}턴 · ${names.join("→")} 순서로 ${meetingTurns}턴 논의합니다.`;
       $("room-input").placeholder = `자동 회의(${meetingTurns}턴) 주제를 입력하세요...`;
@@ -446,6 +462,16 @@
     syncComposerUI();
   });
 
+  $("openai-toggle").addEventListener("click", () => {
+    includeOpenai = !includeOpenai;
+    if (includeOpenai && ![5, 10, 15].includes(meetingTurns)) {
+      meetingTurns = 10;
+      sessionStorage.setItem(TURNS_KEY, String(meetingTurns));
+    }
+    sessionStorage.setItem(OPENAI_KEY, String(includeOpenai));
+    syncComposerUI();
+  });
+
   document.querySelectorAll("#turn-pills .pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       meetingTurns = Number(btn.dataset.turns);
@@ -468,6 +494,7 @@
         meeting_turns: turns,
         include_gemini: roomMode === "meeting" ? includeGemini : false,
         include_claude: roomMode === "meeting" ? includeClaude : false,
+        include_openai: roomMode === "meeting" ? includeOpenai : false,
       }),
     });
     input.value = "";
