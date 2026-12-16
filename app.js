@@ -1,7 +1,7 @@
 (function () {
   const SESSION_KEY = "ai_office_session";
   const MODE_KEY = "ai_office_room_mode";
-  const TURNS_KEY = "ai_office_meeting_turns_v2";
+  const TURNS_KEY = "ai_office_meeting_turns_v3";
   const GEMINI_KEY = "ai_office_include_gemini";
   const CLAUDE_KEY = "ai_office_include_claude";
   const OPENAI_KEY = "ai_office_include_openai_v2";
@@ -23,8 +23,8 @@
   let includeClaude = savedClaude === null ? true : savedClaude === "true";
   const savedOpenai = sessionStorage.getItem(OPENAI_KEY);
   let includeOpenai = savedOpenai === null ? true : savedOpenai === "true";
-  let meetingTurns = Number(sessionStorage.getItem(TURNS_KEY) || "10");
-  if (![5, 10, 15].includes(meetingTurns)) meetingTurns = 10;
+  let meetingTurns = Number(sessionStorage.getItem(TURNS_KEY) || "5");
+  if (![5, 10, 15].includes(meetingTurns)) meetingTurns = 5;
 
   let hiddenIds = new Set(JSON.parse(sessionStorage.getItem(HIDDEN_IDS_KEY) || "[]"));
   let latestFeedItems = [];
@@ -638,7 +638,7 @@
   $("openai-toggle").addEventListener("click", () => {
     includeOpenai = !includeOpenai;
     if (includeOpenai && ![5, 10, 15].includes(meetingTurns)) {
-      meetingTurns = 10;
+      meetingTurns = 5;
       sessionStorage.setItem(TURNS_KEY, String(meetingTurns));
     }
     sessionStorage.setItem(OPENAI_KEY, String(includeOpenai));
