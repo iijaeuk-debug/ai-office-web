@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI 비서실</title>
-  <link rel="stylesheet" href="./styles.css?v=20261216" />
+  <link rel="stylesheet" href="./styles.css?v=20261216-photo1" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="./config.js?v=3"></script>
 </head>
@@ -110,20 +110,27 @@
           <div id="composer-guide" class="composer-guide">
             1회 질문 모드 · 에이전트 채팅방에 한 번 물어봅니다.
           </div>
+          <div id="attach-preview" class="attach-preview hidden"></div>
+          <div id="composer-message" class="composer-message hidden"></div>
           <form id="room-form" class="room-form">
+            <label class="attach-btn" for="room-file-input" title="사진 첨부 (최대 4장)" aria-label="사진 첨부">📎</label>
+            <input id="room-file-input" class="file-input-hidden" type="file" accept="image/*" multiple />
             <textarea
               id="room-input"
               rows="2"
               placeholder="에이전트에게 보낼 메시지를 입력하세요..."
-              required
             ></textarea>
-            <button class="btn-primary" type="submit">전송</button>
+            <button id="room-send-btn" class="btn-primary" type="submit">전송</button>
           </form>
         </div>
       </main>
     </section>
   </div>
 
-  <script src="./app.js?v=20261216"></script>
+  <div id="image-modal" class="image-modal hidden" role="dialog" aria-modal="true" aria-label="첨부 사진 크게 보기">
+    <img id="image-modal-img" src="" alt="첨부 사진" />
+  </div>
+
+  <script src="./app.js?v=20261216-photo1"></script>
 </body>
 </html>

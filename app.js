@@ -7,6 +7,10 @@
   const OPENAI_KEY = "ai_office_include_openai_v2";
   const HIDDEN_IDS_KEY = "ai_office_hidden_ids";
 
+  const MAX_IMAGES = 4;
+  const MAX_IMAGE_SIDE = 1600;
+  const IMAGE_JPEG_QUALITY = 0.85;
+
   const cfg = window.AI_OFFICE_CONFIG || {};
   const BASE_URL = (cfg.RELAY_BASE_URL || "").replace(/\/+$/, "");
   const CLIENT_ID = cfg.GOOGLE_CLIENT_ID || "";
@@ -27,6 +31,8 @@
   let directiveItems = [];
   let directiveTimer = null;
   let feedTimer = null;
+  let pendingImages = [];
+  let isSendingRoom = false;
 
   const $ = (id) => document.getElementById(id);
 
@@ -215,7 +221,7 @@
     return d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
   }
 
-  function createBubbleRow({ role, name, avatar, text, badge, time, isUser }) {
+  function createBubbleRow({ role, name, avatar, text, badge, time, isUser, images, imageCount }) {
     const row = document.createElement("div");
     row.className = `msg-row ${isUser ? "is-user" : ""}`;
 
@@ -242,7 +248,34 @@
 
     const bubble = document.createElement("div");
     bubble.className = `bubble bubble-${role}`;
-    bubble.textContent = text;
+
+    const imageList = Array.isArray(images) ? images : [];
+    if (imageList.length > 0) {
+      const grid = document.createElement("div");
+      grid.className = `bubble-images${imageList.length === 1 ? " single" : ""}`;
+      for (const img of imageList) {
+        if (!img || !img.mime_type || !img.data) continue;
+        const src = `data:${img.mime_type};base64,${img.data}`;
+        const imgEl = document.createElement("img");
+        imgEl.className = "bubble-image";
+        imgEl.src = src;
+        imgEl.alt = "첨부 사진";
+        imgEl.loading = "lazy";
+        imgEl.addEventListener("click", () => openImageModal(src));
+        grid.appendChild(imgEl);
+      }
+      if (grid.childNodes.length > 0) bubble.appendChild(grid);
+    } else if (Number(imageCount) > 0) {
+      const note = document.createElement("div");
+      note.className = "bubble-attach-note";
+      note.textContent = `🖼️ 사진 ${imageCount}장 (미리보기 보관 만료)`;
+      bubble.appendChild(note);
+    }
+
+    const textEl = document.createElement("div");
+    textEl.className = "bubble-text";
+    textEl.textContent = text;
+    bubble.appendChild(textEl);
 
     const timeEl = document.createElement("div");
     timeEl.className = "msg-time";
@@ -296,9 +329,10 @@
         badgeRow.appendChild(badge);
         feedEl.appendChild(badgeRow);
       } else {
-        const cleanText = Number(it.turn_index) === 1 && isMeeting
-          ? stripMeetingPrefix(it.message)
-          : it.message;
+        const cleanText = it.user_message ||
+          (Number(it.turn_index) === 1 && isMeeting
+            ? stripMeetingPrefix(it.message)
+            : it.message);
         feedEl.appendChild(
           createBubbleRow({
             role: "user",
@@ -308,6 +342,8 @@
             badge: turnBadge,
             time: formatTime(it.created_at),
             isUser: true,
+            images: it.images,
+            imageCount: it.image_count,
           })
         );
       }
@@ -402,6 +438,126 @@
     }
   }
 
+  // --- Photo attachments (picker, paste, preview, resize) ---
+  function showComposerMessage(text) {
+    const el = $("composer-message");
+    if (!text) {
+      el.textContent = "";
+      el.classList.add("hidden");
+      return;
+    }
+    el.textContent = text;
+    el.classList.remove("hidden");
+  }
+
+  function loadImageFromFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("이미지를 불러오지 못했습니다."));
+      };
+      img.src = url;
+    });
+  }
+
+  async function fileToResizedDataUrl(file) {
+    const img = await loadImageFromFile(file);
+    const srcW = img.naturalWidth || img.width;
+    const srcH = img.naturalHeight || img.height;
+    if (!srcW || !srcH) throw new Error("이미지 크기를 읽지 못했습니다.");
+    const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(srcW, srcH));
+    const outW = Math.max(1, Math.round(srcW * scale));
+    const outH = Math.max(1, Math.round(srcH * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext("2d");
+    // JPEG has no alpha channel: fill white so transparent PNGs don't turn black.
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, outW, outH);
+    ctx.drawImage(img, 0, 0, outW, outH);
+    return canvas.toDataURL("image/jpeg", IMAGE_JPEG_QUALITY);
+  }
+
+  async function addImageFiles(fileList) {
+    const files = Array.from(fileList || []).filter(
+      (f) => f && f.type && f.type.startsWith("image/")
+    );
+    if (files.length === 0) return;
+    showComposerMessage("");
+    let skipped = 0;
+    for (const file of files) {
+      if (pendingImages.length >= MAX_IMAGES) {
+        skipped += 1;
+        continue;
+      }
+      try {
+        const dataUrl = await fileToResizedDataUrl(file);
+        if (pendingImages.length >= MAX_IMAGES) {
+          skipped += 1;
+          continue;
+        }
+        pendingImages.push({ dataUrl });
+      } catch (err) {
+        showComposerMessage(`사진을 첨부하지 못했어요: ${file.name || "이미지"}`);
+      }
+    }
+    if (skipped > 0) {
+      showComposerMessage(`사진은 최대 ${MAX_IMAGES}장까지 첨부할 수 있어요.`);
+    }
+    renderAttachPreview();
+  }
+
+  function renderAttachPreview() {
+    const wrap = $("attach-preview");
+    wrap.innerHTML = "";
+    if (pendingImages.length === 0) {
+      wrap.classList.add("hidden");
+      return;
+    }
+    wrap.classList.remove("hidden");
+    pendingImages.forEach((img, idx) => {
+      const item = document.createElement("div");
+      item.className = "attach-item";
+      const thumb = document.createElement("img");
+      thumb.src = img.dataUrl;
+      thumb.alt = `첨부 사진 ${idx + 1}`;
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "attach-remove";
+      rm.setAttribute("aria-label", `사진 ${idx + 1} 제거`);
+      rm.textContent = "×";
+      rm.addEventListener("click", () => {
+        pendingImages.splice(idx, 1);
+        renderAttachPreview();
+        showComposerMessage("");
+      });
+      item.appendChild(thumb);
+      item.appendChild(rm);
+      wrap.appendChild(item);
+    });
+    const count = document.createElement("span");
+    count.className = "attach-count";
+    count.textContent = `${pendingImages.length}/${MAX_IMAGES}`;
+    wrap.appendChild(count);
+  }
+
+  function openImageModal(src) {
+    $("image-modal-img").src = src;
+    $("image-modal").classList.remove("hidden");
+  }
+
+  function closeImageModal() {
+    $("image-modal").classList.add("hidden");
+    $("image-modal-img").src = "";
+  }
+
   function startPolling() {
     stopPolling();
     pollDirectiveReplies();
@@ -483,23 +639,73 @@
 
   $("room-form").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (isSendingRoom) return;
     const input = $("room-input");
     const msg = input.value.trim();
-    if (!msg) return;
+    if (!msg && pendingImages.length === 0) {
+      showComposerMessage("메시지나 사진을 첨부해 주세요.");
+      return;
+    }
     const turns = roomMode === "meeting" ? meetingTurns : 1;
-    await apiFetch("/api/muse-chat/send", {
-      method: "POST",
-      body: JSON.stringify({
-        message: msg,
-        source: "agent-room",
-        meeting_turns: turns,
-        include_gemini: roomMode === "meeting" ? includeGemini : false,
-        include_claude: roomMode === "meeting" ? includeClaude : false,
-        include_openai: roomMode === "meeting" ? includeOpenai : false,
-      }),
-    });
-    input.value = "";
-    await pollFeed();
+    const payload = {
+      message: msg || "첨부한 사진을 확인해 주세요.",
+      source: "agent-room",
+      meeting_turns: turns,
+      include_gemini: roomMode === "meeting" ? includeGemini : false,
+      include_claude: roomMode === "meeting" ? includeClaude : false,
+      include_openai: roomMode === "meeting" ? includeOpenai : false,
+    };
+    if (pendingImages.length > 0) {
+      payload.images = pendingImages.map((img) => img.dataUrl);
+    }
+    const sendBtn = $("room-send-btn");
+    isSendingRoom = true;
+    sendBtn.disabled = true;
+    showComposerMessage("");
+    try {
+      await apiFetch("/api/muse-chat/send", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      input.value = "";
+      pendingImages = [];
+      renderAttachPreview();
+      await pollFeed();
+    } catch (err) {
+      showComposerMessage(`전송 실패: ${err.message}`);
+    } finally {
+      isSendingRoom = false;
+      sendBtn.disabled = false;
+    }
+  });
+
+  $("room-file-input").addEventListener("change", (e) => {
+    const files = e.target.files;
+    addImageFiles(files);
+    e.target.value = "";
+  });
+
+  $("room-input").addEventListener("paste", (e) => {
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    const files = [];
+    for (const item of items) {
+      if (item.kind === "file" && item.type && item.type.startsWith("image/")) {
+        const file = item.getAsFile();
+        if (file) files.push(file);
+      }
+    }
+    if (files.length > 0) {
+      e.preventDefault();
+      addImageFiles(files);
+    }
+  });
+
+  $("image-modal").addEventListener("click", closeImageModal);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("image-modal").classList.contains("hidden")) {
+      closeImageModal();
+    }
   });
 
   $("clear-view-btn").addEventListener("click", () => {
