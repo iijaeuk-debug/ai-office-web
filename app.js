@@ -33,6 +33,8 @@
   let feedTimer = null;
   let pendingImages = [];
   let isSendingRoom = false;
+  // item id -> array of {mime_type, data} (fetched once per item; polling doesn't re-download photos)
+  const imageCache = new Map();
 
   const $ = (id) => document.getElementById(id);
 
@@ -63,6 +65,7 @@
   function showLogin(errMsg) {
     stopPolling();
     clearSession();
+    imageCache.clear();
     $("dashboard").classList.add("hidden");
     $("login-gate").classList.remove("hidden");
     const errEl = $("login-error");
@@ -342,8 +345,8 @@
             badge: turnBadge,
             time: formatTime(it.created_at),
             isUser: true,
-            images: it.images,
-            imageCount: it.image_count,
+            images: it.has_images ? imageCache.get(it.id) || [] : it.images,
+            imageCount: it.has_images ? 0 : it.image_count,
           })
         );
       }
@@ -397,8 +400,21 @@
 
   async function pollFeed() {
     try {
-      const data = await apiFetch("/api/agent-chat/feed");
+      const data = await apiFetch("/api/agent-chat/feed?include_images=false");
       latestFeedItems = data.items || [];
+      const liveIds = new Set(latestFeedItems.map((it) => it.id));
+      for (const id of Array.from(imageCache.keys())) {
+        if (!liveIds.has(id)) imageCache.delete(id);
+      }
+      for (const it of latestFeedItems) {
+        if (!it.has_images || imageCache.has(it.id)) continue;
+        try {
+          const res = await apiFetch(`/api/agent-chat/items/${encodeURIComponent(it.id)}/images`);
+          imageCache.set(it.id, res.images || []);
+        } catch {
+          imageCache.set(it.id, []);
+        }
+      }
       renderChatFeed();
     } catch {
       // handled in apiFetch
