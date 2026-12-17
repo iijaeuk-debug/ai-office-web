@@ -441,7 +441,7 @@
     });
 
     if (isMeeting) {
-      const names = ["뮤즈"];
+      const names = ["메타 뮤즈"];
       if (includeGemini) names.push("제미나이");
       if (includeClaude) names.push("클로드");
       if (includeOpenai) names.push("아스트라");
