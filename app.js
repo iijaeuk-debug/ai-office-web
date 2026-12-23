@@ -441,13 +441,16 @@
     });
 
     if (isMeeting) {
+      // 고정 발언 순서(2026-12-23 개편): 메타 뮤즈 → 네온 → 아스트라 레드팀 → 오푸스 최종안 → 피클
       const names = ["메타 뮤즈"];
-      if (includeGemini) names.push("제미나이");
-      if (includeClaude) names.push("클로드");
+      if (includeGemini) names.push("네온");
       if (includeOpenai) names.push("아스트라");
+      if (includeClaude) names.push("오푸스");
       names.push("피클");
-      $("composer-guide").textContent = `자동 회의 ${meetingTurns}턴 · ${names.join("→")} 순서로 ${meetingTurns}턴 논의합니다.`;
-      $("room-input").placeholder = `자동 회의(${meetingTurns}턴) 주제를 입력하세요...`;
+      const rounds = meetingTurns >= 15 ? 3 : meetingTurns >= 6 ? 2 : 1;
+      const plan5way = { 1: "5턴", 2: "9턴", 3: "13턴" }[rounds];
+      $("composer-guide").textContent = `자동 회의 ${meetingTurns}턴 프리셋 · ${rounds}라운드(5자 기준 실제 ${plan5way}, 2·3라운드 뮤즈 제외) · ${names.join("→")} 순서 · 매 라운드 오푸스 최종안→피클 마감`;
+      $("room-input").placeholder = `자동 회의(${meetingTurns}턴 프리셋) 주제를 입력하세요...`;
     } else {
       $("composer-guide").textContent = "1회 질문 모드 · 에이전트 채팅방에 한 번 물어봅니다.";
       $("room-input").placeholder = "에이전트에게 보낼 메시지를 입력하세요...";
