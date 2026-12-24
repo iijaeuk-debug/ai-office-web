@@ -297,28 +297,64 @@
     return row;
   }
 
-  function linkifyUrls(el, text) {
+  function appendLinkifiedText(parent, text) {
     const src = String(text || "");
     const re = /https?:\/\/[^\s<>"'()\[\]{}]+/g;
     let last = 0;
     let match;
-    el.textContent = "";
     while ((match = re.exec(src)) !== null) {
-      const url = match[0].replace(/[.,;:!?。、]+$/u, "");
+      const raw = match[0];
+      const url = raw.replace(/[.,;:!?。、]+$/u, "");
       if (!url) continue;
-      const start = match.index;
-      if (start > last) el.appendChild(document.createTextNode(src.slice(last, start)));
+      if (match.index > last) {
+        parent.appendChild(document.createTextNode(src.slice(last, match.index)));
+      }
       const link = document.createElement("a");
       link.href = url;
       link.textContent = url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.className = "bubble-link";
-      el.appendChild(link);
-      last = start + url.length;
-      re.lastIndex = last;
+      parent.appendChild(link);
+      const trailing = raw.slice(url.length);
+      if (trailing) parent.appendChild(document.createTextNode(trailing));
+      last = match.index + raw.length;
     }
-    if (last < src.length) el.appendChild(document.createTextNode(src.slice(last)));
+    if (last < src.length) parent.appendChild(document.createTextNode(src.slice(last)));
+  }
+
+  // 사전조사 말풍선 본문 렌더링: 텍스트는 DOM 텍스트 노드로만 넣어 XSS를 막고,
+  // `**강조**`는 <strong>으로, URL은 링크로 바꾼다.
+  function renderPreflightText(el, text) {
+    const src = String(text || "");
+    el.textContent = "";
+    const boldRe = /\*\*([^\n]+?)\*\*/g;
+    let last = 0;
+    let match;
+    while ((match = boldRe.exec(src)) !== null) {
+      if (match.index > last) appendLinkifiedText(el, src.slice(last, match.index));
+      const strong = document.createElement("strong");
+      appendLinkifiedText(strong, match[1]);
+      el.appendChild(strong);
+      last = match.index + match[0].length;
+    }
+    if (last < src.length) appendLinkifiedText(el, src.slice(last));
+  }
+
+  // 본문에 중복으로 섞인 `출처:` 줄·모델 자체 출처 헤더는 하단 [출처] 목록과 겹치므로 정리한다.
+  function cleanPreflightBody(lines) {
+    const inlineSourceRe = /^\s*(?:[-•*·]\s*)?(?:\*\*)?\s*\[?\s*출처\s*\]?\s*(?:\*\*)?\s*[:：]/;
+    const bareSourceHeaderRe = /^\s*(?:#{1,6}\s*)?(?:\*\*)?\s*출처\s*(?:\*\*)?\s*$/;
+    const out = [];
+    for (const raw of lines) {
+      const line = String(raw || "");
+      const trimmed = line.trim();
+      if (inlineSourceRe.test(trimmed) || bareSourceHeaderRe.test(trimmed)) continue;
+      if (trimmed === "" && out.length > 0 && out[out.length - 1].trim() === "") continue;
+      out.push(line);
+    }
+    while (out.length > 0 && out[out.length - 1].trim() === "") out.pop();
+    return out.join("\n").trim();
   }
 
   // 이전 배포 때 시작 메시지 안에 붙어 저장된 사전조사 블록은 빼고 안건만 보여준다.
@@ -339,7 +375,7 @@
       if (dateMatch) badge = `0번 사전조사 · ${dateMatch[1]}`;
       lines.shift();
     }
-    const bodyText = lines.join("\n").trim() || String(block || "").trim();
+    const bodyText = cleanPreflightBody(lines) || String(block || "").trim();
     const row = createBubbleRow({
       role: "perplexity",
       name: "Perplexity Sonar",
@@ -350,7 +386,7 @@
       isUser: false,
     });
     const textEl = row.querySelector(".bubble-text");
-    if (textEl) linkifyUrls(textEl, bodyText);
+    if (textEl) renderPreflightText(textEl, bodyText);
     return row;
   }
 
