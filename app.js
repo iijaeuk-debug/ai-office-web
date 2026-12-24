@@ -297,6 +297,54 @@
     return row;
   }
 
+  function linkifyUrls(el, text) {
+    const src = String(text || "");
+    const re = /https?:\/\/[^\s<>"'()\[\]{}]+/g;
+    let last = 0;
+    let match;
+    el.textContent = "";
+    while ((match = re.exec(src)) !== null) {
+      const url = match[0].replace(/[.,;:!?。、]+$/u, "");
+      if (!url) continue;
+      const start = match.index;
+      if (start > last) el.appendChild(document.createTextNode(src.slice(last, start)));
+      const link = document.createElement("a");
+      link.href = url;
+      link.textContent = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "bubble-link";
+      el.appendChild(link);
+      last = start + url.length;
+      re.lastIndex = last;
+    }
+    if (last < src.length) el.appendChild(document.createTextNode(src.slice(last)));
+  }
+
+  // 0번 사전조사(Perplexity Sonar) 전용 말풍선: 시작 말풍선 옆의 별도 카드로 그린다.
+  function createPerplexityPreflightRow(block, time) {
+    const lines = String(block || "").split("\n");
+    let badge = "0번 사전조사";
+    if (lines.length > 0 && /^\[0번 사전조사/.test(lines[0])) {
+      const dateMatch = lines[0].match(/(\d{4}-\d{2}-\d{2})/);
+      if (dateMatch) badge = `0번 사전조사 · ${dateMatch[1]}`;
+      lines.shift();
+    }
+    const bodyText = lines.join("\n").trim() || String(block || "").trim();
+    const row = createBubbleRow({
+      role: "perplexity",
+      name: "Perplexity Sonar",
+      avatar: "🔍",
+      text: bodyText,
+      badge,
+      time: time || "",
+      isUser: false,
+    });
+    const textEl = row.querySelector(".bubble-text");
+    if (textEl) linkifyUrls(textEl, bodyText);
+    return row;
+  }
+
   function renderChatFeed() {
     const feedEl = $("chat-feed");
     const visible = latestFeedItems.filter((it) => !hiddenIds.has(it.id));
@@ -352,6 +400,14 @@
             images: it.has_images ? imageCache.get(it.id) || [] : it.images,
             imageCount: it.has_images ? 0 : it.image_count,
           })
+        );
+      }
+
+      // 회의 1턴 시작 말풍선 바로 아래(뮤즈 답변 앞)에 0번 사전조사 전용 말풍선을 하나만 띄운다.
+      // (2턴 이후 항목에도 컨텍스트용 preflight_block이 복사되므로 1턴에서만 렌더링)
+      if (isMeeting && Number(it.turn_index) === 1 && it.preflight_block) {
+        feedEl.appendChild(
+          createPerplexityPreflightRow(it.preflight_block, formatTime(it.created_at))
         );
       }
 

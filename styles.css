@@ -424,6 +424,12 @@ body {
   color: var(--muse-accent);
 }
 
+.avatar-perplexity {
+  background: #ccfbf1;
+  color: #0f5c63;
+  border: 1px solid #5eead4;
+}
+
 .msg-col {
   display: flex;
   flex-direction: column;
@@ -502,6 +508,23 @@ body {
   background: var(--muse-bubble);
   color: #2e1065;
   border-top-left-radius: 4px;
+}
+
+.bubble-perplexity {
+  background: #f0fdfa;
+  color: #134e4a;
+  border: 1px solid #99f6e4;
+  border-top-left-radius: 4px;
+}
+
+.bubble-perplexity .bubble-text {
+  font-size: 12.5px;
+}
+
+.bubble-link {
+  color: #0f766e;
+  text-decoration: underline;
+  word-break: break-all;
 }
 
 .msg-time {
