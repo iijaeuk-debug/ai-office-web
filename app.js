@@ -321,6 +321,15 @@
     if (last < src.length) el.appendChild(document.createTextNode(src.slice(last)));
   }
 
+  // 이전 배포 때 시작 메시지 안에 붙어 저장된 사전조사 블록은 빼고 안건만 보여준다.
+  function stripInlinePreflight(text, block) {
+    const s = String(text || "");
+    if (!block) return s;
+    const idx = s.indexOf(String(block));
+    if (idx === -1) return s;
+    return (s.slice(0, idx) + s.slice(idx + String(block).length)).trim();
+  }
+
   // 0번 사전조사(Perplexity Sonar) 전용 말풍선: 시작 말풍선 옆의 별도 카드로 그린다.
   function createPerplexityPreflightRow(block, time) {
     const lines = String(block || "").split("\n");
@@ -384,10 +393,13 @@
         badgeRow.appendChild(badge);
         feedEl.appendChild(badgeRow);
       } else {
-        const cleanText = it.user_message ||
+        const rawCleanText = it.user_message ||
           (Number(it.turn_index) === 1 && isMeeting
             ? stripMeetingPrefix(it.message)
             : it.message);
+        const cleanText = isMeeting
+          ? stripInlinePreflight(rawCleanText, it.preflight_block)
+          : rawCleanText;
         feedEl.appendChild(
           createBubbleRow({
             role: "user",
