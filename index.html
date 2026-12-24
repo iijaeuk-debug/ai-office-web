@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI 비서실</title>
-  <link rel="stylesheet" href="./styles.css?v=20261216-photo1" />
+  <link rel="stylesheet" href="./styles.css?v=20261224-presearch1" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="./config.js?v=3"></script>
 </head>
@@ -107,6 +107,12 @@
               <button type="button" class="pill" data-turns="15">15턴</button>
             </div>
           </div>
+          <div id="presearch-row" class="presearch-row hidden">
+            <label class="presearch-toggle" for="presearch-checkbox" title="회의 시작 전 Perplexity Sonar로 최신 사실·출처를 1회 조사해 5자 모두에게 공유해요">
+              <input id="presearch-checkbox" type="checkbox" checked />
+              <span>🔍 회의 전 웹 사전조사 (Perplexity Sonar)</span>
+            </label>
+          </div>
           <div id="composer-guide" class="composer-guide">
             1회 질문 모드 · 에이전트 채팅방에 한 번 물어봅니다.
           </div>
@@ -131,6 +137,6 @@
     <img id="image-modal-img" src="" alt="첨부 사진" />
   </div>
 
-  <script src="./app.js?v=20261223-neon"></script>
+  <script src="./app.js?v=20261224-presearch1"></script>
 </body>
 </html>

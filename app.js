@@ -5,6 +5,7 @@
   const GEMINI_KEY = "ai_office_include_gemini";
   const CLAUDE_KEY = "ai_office_include_claude";
   const OPENAI_KEY = "ai_office_include_openai_v2";
+  const PRE_SEARCH_KEY = "ai_office_pre_search";
   const HIDDEN_IDS_KEY = "ai_office_hidden_ids";
 
   const MAX_IMAGES = 4;
@@ -23,6 +24,9 @@
   let includeClaude = savedClaude === null ? true : savedClaude === "true";
   const savedOpenai = sessionStorage.getItem(OPENAI_KEY);
   let includeOpenai = savedOpenai === null ? true : savedOpenai === "true";
+  // 회의 전 웹 사전조사(Perplexity Sonar)는 기본 ON, 체크박스로 OFF 가능
+  const savedPreSearch = sessionStorage.getItem(PRE_SEARCH_KEY);
+  let preSearch = savedPreSearch === null ? true : savedPreSearch === "true";
   let meetingTurns = Number(sessionStorage.getItem(TURNS_KEY) || "5");
   if (![5, 10, 15].includes(meetingTurns)) meetingTurns = 5;
 
@@ -435,6 +439,9 @@
     $("openai-toggle").classList.toggle("active", includeOpenai);
     $("openai-toggle").setAttribute("aria-pressed", String(includeOpenai));
     $("turn-pills").classList.toggle("hidden", !isMeeting);
+    $("presearch-row").classList.toggle("hidden", !isMeeting);
+    $("presearch-row").classList.toggle("off", !preSearch);
+    $("presearch-checkbox").checked = preSearch;
 
     document.querySelectorAll("#turn-pills .pill").forEach((btn) => {
       btn.classList.toggle("active", Number(btn.dataset.turns) === meetingTurns);
@@ -449,7 +456,8 @@
       names.push("피클");
       const rounds = meetingTurns >= 15 ? 3 : meetingTurns >= 6 ? 2 : 1;
       const plan5way = { 1: "5턴", 2: "9턴", 3: "13턴" }[rounds];
-      $("composer-guide").textContent = `자동 회의 ${meetingTurns}턴 프리셋 · ${rounds}라운드(5자 기준 실제 ${plan5way}, 2·3라운드 뮤즈 제외) · ${names.join("→")} 순서 · 매 라운드 오푸스 최종안→피클 마감`;
+      const preSearchLabel = preSearch ? "사전조사 ON (Perplexity Sonar)" : "사전조사 OFF";
+      $("composer-guide").textContent = `자동 회의 ${meetingTurns}턴 프리셋 · ${rounds}라운드(5자 기준 실제 ${plan5way}, 2·3라운드 뮤즈 제외) · ${names.join("→")} 순서 · 매 라운드 오푸스 최종안→피클 마감 · ${preSearchLabel}`;
       $("room-input").placeholder = `자동 회의(${meetingTurns}턴 프리셋) 주제를 입력하세요...`;
     } else {
       $("composer-guide").textContent = "1회 질문 모드 · 에이전트 채팅방에 한 번 물어봅니다.";
@@ -648,6 +656,12 @@
     syncComposerUI();
   });
 
+  $("presearch-checkbox").addEventListener("change", (e) => {
+    preSearch = Boolean(e.target.checked);
+    sessionStorage.setItem(PRE_SEARCH_KEY, String(preSearch));
+    syncComposerUI();
+  });
+
   document.querySelectorAll("#turn-pills .pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       meetingTurns = Number(btn.dataset.turns);
@@ -673,6 +687,7 @@
       include_gemini: roomMode === "meeting" ? includeGemini : false,
       include_claude: roomMode === "meeting" ? includeClaude : false,
       include_openai: roomMode === "meeting" ? includeOpenai : false,
+      pre_search: roomMode === "meeting" ? preSearch : false,
     };
     if (pendingImages.length > 0) {
       payload.images = pendingImages.map((img) => img.dataUrl);
