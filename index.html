@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI 비서실</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-kimi" />
+  <link rel="stylesheet" href="./styles.css?v=20261230-kimi2" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="./config.js?v=3"></script>
 </head>
@@ -52,11 +52,12 @@
           <div class="target-row">
             <span class="field-label">지시 대상</span>
             <div class="pill-group" id="directive-target-group">
-              <button type="button" class="pill active" data-target="agent-room">메타 뮤즈</button>
+              <button type="button" class="pill active" data-target="kimi">키미</button>
               <button type="button" class="pill" data-target="gemini">제미나이</button>
               <button type="button" class="pill" data-target="openai">아스트라</button>
               <button type="button" class="pill" data-target="claude">클로드</button>
               <button type="button" class="pill" data-target="pickle">피클 AI</button>
+              <button type="button" class="pill" data-target="agent-room">뮤즈 (인수인계)</button>
             </div>
           </div>
           <form id="directive-form" class="directive-form">
@@ -114,7 +115,10 @@
             </label>
           </div>
           <div id="composer-guide" class="composer-guide">
-            1회 질문 모드 · 에이전트 채팅방에 한 번 물어봅니다.
+            1회 질문 모드 · 키미에게 한 번 물어봅니다.
+          </div>
+          <div id="kimi-note" class="composer-guide hidden">
+            1번 참여자 키미 (Kimi K3.2 Flash) · 5턴 이상 전부 max · 출력 한도 131,072 · $0.30 / $1.20 per 1M · 2·3라운드도 참여
           </div>
           <div id="attach-preview" class="attach-preview hidden"></div>
           <div id="composer-message" class="composer-message hidden"></div>
@@ -137,6 +141,6 @@
     <img id="image-modal-img" src="" alt="첨부 사진" />
   </div>
 
-  <script src="./app.js?v=20261230-kimi-allrounds"></script>
+  <script src="./app.js?v=20261230-kimi2"></script>
 </body>
 </html>

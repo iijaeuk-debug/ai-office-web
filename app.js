@@ -16,7 +16,7 @@
   const BASE_URL = (cfg.RELAY_BASE_URL || "").replace(/\/+$/, "");
   const CLIENT_ID = cfg.GOOGLE_CLIENT_ID || "";
 
-  let directiveTarget = "agent-room";
+  let directiveTarget = "kimi";
   let roomMode = sessionStorage.getItem(MODE_KEY) === "meeting" ? "meeting" : "single";
   const savedGemini = sessionStorage.getItem(GEMINI_KEY);
   let includeGemini = savedGemini === null ? true : savedGemini === "true";
@@ -203,7 +203,7 @@
                 ? "아스트라"
                 : it.source === "kimi"
                   ? "키미"
-                  : "메타 뮤즈";
+                  : "뮤즈 (인수인계)";
       card.innerHTML = `
         <div class="directive-card-head">
           <span>${who}</span>
@@ -424,7 +424,7 @@
                   ? "아스트라에게 전달 중"
                   : it.source === "kimi"
                     ? "키미에게 전달 중"
-                    : "메타 뮤즈에게 전달 중";
+                    : "뮤즈 (인수인계)에게 전달 중";
         const badgeRow = document.createElement("div");
         badgeRow.className = "relay-badge-row";
         const badge = document.createElement("span");
@@ -455,7 +455,7 @@
         );
       }
 
-      // 회의 1턴 시작 말풍선 바로 아래(뮤즈 답변 앞)에 0번 사전조사 전용 말풍선을 하나만 띄운다.
+      // 회의 1턴 시작 말풍선 바로 아래(1번 참여자 답변 앞)에 0번 사전조사 전용 말풍선을 하나만 띄운다.
       // (2턴 이후 항목에도 컨텍스트용 preflight_block이 복사되므로 1턴에서만 렌더링)
       if (isMeeting && Number(it.turn_index) === 1 && it.preflight_block) {
         feedEl.appendChild(
@@ -487,7 +487,7 @@
                   ? "아스트라"
                   : role === "kimi"
                     ? "키미"
-                    : "메타 뮤즈";
+                    : "뮤즈 (인수인계)";
         const avatar =
           role === "pickle"
             ? "피"
@@ -554,6 +554,7 @@
     $("openai-toggle").setAttribute("aria-pressed", String(includeOpenai));
     $("turn-pills").classList.toggle("hidden", !isMeeting);
     $("presearch-row").classList.toggle("hidden", !isMeeting);
+    $("kimi-note").classList.toggle("hidden", !isMeeting);
     $("presearch-row").classList.toggle("off", !preSearch);
     $("presearch-checkbox").checked = preSearch;
 
@@ -571,10 +572,10 @@
       const rounds = meetingTurns >= 15 ? 3 : meetingTurns >= 6 ? 2 : 1;
       const plan5way = { 1: "5턴", 2: "10턴", 3: "15턴" }[rounds];
       const preSearchLabel = preSearch ? "사전조사 ON (Perplexity Sonar)" : "사전조사 OFF";
-      $("composer-guide").textContent = `자동 회의 ${meetingTurns}턴 프리셋 · ${rounds}라운드(5자 기준 실제 ${plan5way}, 2·3라운드도 키미 참여) · ${names.join("→")} 순서 · 매 라운드 오푸스 최종안→피클 마감 · ${preSearchLabel}`;
+      $("composer-guide").textContent = `자동 회의 ${meetingTurns}턴 프리셋 · ${rounds}라운드(5자 기준 실제 ${plan5way} · 키미 전 라운드 참여) · ${names.join("→")} 순서 · 매 라운드 오푸스 최종안→피클 마감 · ${preSearchLabel}`;
       $("room-input").placeholder = `자동 회의(${meetingTurns}턴 프리셋) 주제를 입력하세요...`;
     } else {
-      $("composer-guide").textContent = "1회 질문 모드 · 에이전트 채팅방에 한 번 물어봅니다.";
+      $("composer-guide").textContent = "1회 질문 모드 · 키미에게 한 번 물어봅니다.";
       $("room-input").placeholder = "에이전트에게 보낼 메시지를 입력하세요...";
     }
   }
@@ -796,7 +797,7 @@
     const turns = roomMode === "meeting" ? meetingTurns : 1;
     const payload = {
       message: msg || "첨부한 사진을 확인해 주세요.",
-      source: "agent-room",
+      source: "kimi",
       meeting_turns: turns,
       include_gemini: roomMode === "meeting" ? includeGemini : false,
       include_claude: roomMode === "meeting" ? includeClaude : false,
