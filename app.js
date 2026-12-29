@@ -569,9 +569,9 @@
       if (includeClaude) names.push("오푸스");
       names.push("피클");
       const rounds = meetingTurns >= 15 ? 3 : meetingTurns >= 6 ? 2 : 1;
-      const plan5way = { 1: "5턴", 2: "9턴", 3: "13턴" }[rounds];
+      const plan5way = { 1: "5턴", 2: "10턴", 3: "15턴" }[rounds];
       const preSearchLabel = preSearch ? "사전조사 ON (Perplexity Sonar)" : "사전조사 OFF";
-      $("composer-guide").textContent = `자동 회의 ${meetingTurns}턴 프리셋 · ${rounds}라운드(5자 기준 실제 ${plan5way}, 2·3라운드 키미 제외) · ${names.join("→")} 순서 · 매 라운드 오푸스 최종안→피클 마감 · ${preSearchLabel}`;
+      $("composer-guide").textContent = `자동 회의 ${meetingTurns}턴 프리셋 · ${rounds}라운드(5자 기준 실제 ${plan5way}, 2·3라운드도 키미 참여) · ${names.join("→")} 순서 · 매 라운드 오푸스 최종안→피클 마감 · ${preSearchLabel}`;
       $("room-input").placeholder = `자동 회의(${meetingTurns}턴 프리셋) 주제를 입력하세요...`;
     } else {
       $("composer-guide").textContent = "1회 질문 모드 · 에이전트 채팅방에 한 번 물어봅니다.";
