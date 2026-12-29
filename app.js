@@ -201,7 +201,9 @@
               ? "클로드"
               : it.source === "openai"
                 ? "아스트라"
-                : "메타 뮤즈";
+                : it.source === "kimi"
+                  ? "키미"
+                  : "메타 뮤즈";
       card.innerHTML = `
         <div class="directive-card-head">
           <span>${who}</span>
@@ -420,7 +422,9 @@
                 ? "클로드에게 전달 중"
                 : it.source === "openai"
                   ? "아스트라에게 전달 중"
-                  : "메타 뮤즈에게 전달 중";
+                  : it.source === "kimi"
+                    ? "키미에게 전달 중"
+                    : "메타 뮤즈에게 전달 중";
         const badgeRow = document.createElement("div");
         badgeRow.className = "relay-badge-row";
         const badge = document.createElement("span");
@@ -469,7 +473,9 @@
                 ? "claude"
                 : it.source === "openai"
                   ? "openai"
-                  : "muse";
+                  : it.source === "kimi"
+                    ? "kimi"
+                    : "muse";
         const name =
           role === "pickle"
             ? "피클 AI"
@@ -479,7 +485,9 @@
                 ? "클로드"
                 : role === "openai"
                   ? "아스트라"
-                  : "메타 뮤즈";
+                  : role === "kimi"
+                    ? "키미"
+                    : "메타 뮤즈";
         const avatar =
           role === "pickle"
             ? "피"
@@ -489,7 +497,9 @@
                 ? "클"
                 : role === "openai"
                   ? "아"
-                  : "뮤";
+                  : role === "kimi"
+                    ? "키"
+                    : "뮤";
         feedEl.appendChild(
           createBubbleRow({
             role,
@@ -552,8 +562,8 @@
     });
 
     if (isMeeting) {
-      // 고정 발언 순서(2026-12-23 개편): 메타 뮤즈 → 네온 → 아스트라 레드팀 → 오푸스 최종안 → 피클
-      const names = ["메타 뮤즈"];
+      // 고정 발언 순서(2026-12-30 개편): 키미 → 네온 → 아스트라 레드팀 → 오푸스 최종안 → 피클
+      const names = ["키미"];
       if (includeGemini) names.push("네온");
       if (includeOpenai) names.push("아스트라");
       if (includeClaude) names.push("오푸스");
@@ -561,7 +571,7 @@
       const rounds = meetingTurns >= 15 ? 3 : meetingTurns >= 6 ? 2 : 1;
       const plan5way = { 1: "5턴", 2: "9턴", 3: "13턴" }[rounds];
       const preSearchLabel = preSearch ? "사전조사 ON (Perplexity Sonar)" : "사전조사 OFF";
-      $("composer-guide").textContent = `자동 회의 ${meetingTurns}턴 프리셋 · ${rounds}라운드(5자 기준 실제 ${plan5way}, 2·3라운드 뮤즈 제외) · ${names.join("→")} 순서 · 매 라운드 오푸스 최종안→피클 마감 · ${preSearchLabel}`;
+      $("composer-guide").textContent = `자동 회의 ${meetingTurns}턴 프리셋 · ${rounds}라운드(5자 기준 실제 ${plan5way}, 2·3라운드 키미 제외) · ${names.join("→")} 순서 · 매 라운드 오푸스 최종안→피클 마감 · ${preSearchLabel}`;
       $("room-input").placeholder = `자동 회의(${meetingTurns}턴 프리셋) 주제를 입력하세요...`;
     } else {
       $("composer-guide").textContent = "1회 질문 모드 · 에이전트 채팅방에 한 번 물어봅니다.";

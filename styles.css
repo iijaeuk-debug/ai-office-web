@@ -9,6 +9,8 @@
   --pickle-accent: #0f9f76;
   --muse-bubble: #efe8ff;
   --muse-accent: #7c5cfa;
+  --kimi-bubble: #e0f2fe;
+  --kimi-accent: #0369a1;
   --primary: #18181b;
 }
 
@@ -424,6 +426,11 @@ body {
   color: var(--muse-accent);
 }
 
+.avatar-kimi {
+  background: var(--kimi-bubble);
+  color: var(--kimi-accent);
+}
+
 .avatar-perplexity {
   background: #ccfbf1;
   color: #0f5c63;
@@ -507,6 +514,12 @@ body {
 .bubble-muse {
   background: var(--muse-bubble);
   color: #2e1065;
+  border-top-left-radius: 4px;
+}
+
+.bubble-kimi {
+  background: var(--kimi-bubble);
+  color: #0c4a6e;
   border-top-left-radius: 4px;
 }
 
