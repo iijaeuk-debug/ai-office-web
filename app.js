@@ -59,6 +59,11 @@
     sessionStorage.removeItem(SESSION_KEY);
   }
 
+  // 옛 회의록(2026-12-30 이전)에 남아 있는 뮤즈 턴 표시 호환. 활성 멤버·선택지에서는 빠졌다.
+  function isLegacyMuseSource(source) {
+    return source === "muse" || source === "agent-room" || source === "web";
+  }
+
   function stopPolling() {
     if (directiveTimer) clearInterval(directiveTimer);
     if (feedTimer) clearInterval(feedTimer);
@@ -203,7 +208,9 @@
                 ? "아스트라"
                 : it.source === "kimi"
                   ? "키미"
-                  : "뮤즈 (인수인계)";
+                  : isLegacyMuseSource(it.source)
+                    ? "뮤즈 (인수인계)"
+                    : "비서";
       card.innerHTML = `
         <div class="directive-card-head">
           <span>${who}</span>
@@ -424,7 +431,9 @@
                   ? "아스트라에게 전달 중"
                   : it.source === "kimi"
                     ? "키미에게 전달 중"
-                    : "뮤즈 (인수인계)에게 전달 중";
+                    : isLegacyMuseSource(it.source)
+                      ? "뮤즈 (인수인계)에게 전달 중"
+                      : "참여자에게 전달 중";
         const badgeRow = document.createElement("div");
         badgeRow.className = "relay-badge-row";
         const badge = document.createElement("span");
@@ -464,6 +473,7 @@
       }
 
       if (it.status === "done" && it.reply) {
+        const legacyMuse = isLegacyMuseSource(it.source);
         const role =
           it.source === "pickle"
             ? "pickle"
@@ -475,7 +485,9 @@
                   ? "openai"
                   : it.source === "kimi"
                     ? "kimi"
-                    : "muse";
+                    : legacyMuse
+                      ? "muse"
+                      : "other";
         const name =
           role === "pickle"
             ? "피클 AI"
@@ -487,7 +499,9 @@
                   ? "아스트라"
                   : role === "kimi"
                     ? "키미"
-                    : "뮤즈 (인수인계)";
+                    : role === "muse"
+                      ? "뮤즈 (인수인계)"
+                      : "비서";
         const avatar =
           role === "pickle"
             ? "피"
@@ -499,7 +513,9 @@
                   ? "아"
                   : role === "kimi"
                     ? "키"
-                    : "뮤";
+                    : role === "muse"
+                      ? "뮤"
+                      : "비";
         feedEl.appendChild(
           createBubbleRow({
             role,
